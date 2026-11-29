@@ -353,11 +353,12 @@ class Tolva
       anguloAbierto= angAbierto;
       estaAbierta= false;
     }
-    //El attach() va en setup() y cierro de entrada para que no tire comida al enchufar el Arduino
+    //El attach() va en setup() y cierro de entrada directo (sin sacudida) para que no tire comida al enchufar
     void inicializar() 
     {
       motorServo.attach(pinServo);
-      cerrar();
+      motorServo.write(anguloCerrado);
+      estaAbierta= false;
     }
     void abrir() 
     {
@@ -367,9 +368,25 @@ class Tolva
         estaAbierta= true;
       }
     }
+    //Cierre con sacudida para destrabar croquetas que puedan quedar atoradas debajo de la compuerta
     void cerrar() 
     {
+      //1er intento: corta el grueso del flujo
       motorServo.write(anguloCerrado);
+      delay(220);
+
+      //Sacudida 1: sube un poco para soltar croquetas trabadas y baja de golpe
+      motorServo.write(anguloCerrado + 25);
+      delay(120);
+      motorServo.write(anguloCerrado);
+      delay(220);
+
+      //Sacudida 2: un toque más corto para asegurar el cierre al ras
+      motorServo.write(anguloCerrado + 15);
+      delay(100);
+      motorServo.write(anguloCerrado);
+      delay(200);
+
       estaAbierta= false;
     }
     bool abierta() 
