@@ -443,7 +443,7 @@ Timer timerTolvaEspecial;
 Timer timerFuenteAgua;
 Timer timerReporteSerial;
 //Tiempos de operación en milisegundos
-const unsigned long TIEMPO_DISPENSADO= 3000; //3 segundos de comida por ración
+const unsigned long TIEMPO_DISPENSADO= 2000; //2 segundos de comida por ración
 const unsigned long TIEMPO_AGUA= 45000;      //45 segundos corriendo la cascada
 const unsigned long TIEMPO_REPORTE= 500;     //Mando datos a Processing cada medio segundo
 //Guardo aparte el último gato que pasó para seguir mostrándolo en la PC aunque ya se haya ido
