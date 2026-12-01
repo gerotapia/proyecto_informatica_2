@@ -424,15 +424,15 @@ class BombaAgua
     }
 };
 //Instanciación de todos los objetos del sistema
-//Calibración real de las tolvas a 21.0 cm:
-//Dejo 3 cm arriba por el punto ciego del sensor + 18 cm de depósito recto = 21.0 cm.
-//Los últimos 4 cm son el embudo inferior, así que al pasar los 21.0 cm ya avisa tolva vacía con reserva.
-SensorUltrasonido ultrasonidoNormal(6, 7, 21.0);   //Tolva A: Trig D6, Echo D7
-SensorUltrasonido ultrasonidoEspecial(8, 4, 21.0); //Tolva B: Trig D8, Echo D4
+//Calibración real de las tolvas a 18.0 cm:
+//Dejo 3 cm arriba por el punto ciego del sensor + 15 cm de depósito recto = 18.0 cm.
+//Los últimos 7 cm son el embudo inferior y un poco de reserva de comida, así que al pasar los 18.0 cm ya avisa tolva vacía con reserva.
+SensorUltrasonido ultrasonidoNormal(6, 7, 18.0);   //Tolva A: Trig D6, Echo D7
+SensorUltrasonido ultrasonidoEspecial(8, 4, 18.0); //Tolva B: Trig D8, Echo D4
 SensorPIR sensorPresenciaAgua(A0); //PIR en A0
 SensorRFID lectorCollar(10, 9);    //RFID: SS en D10, RST en D9
-Tolva tolvaNormal(3, 0, 90);       //Servo Tolva A en D3 (0° cerrada, 90° abierta)
-Tolva tolvaEspecial(5, 0, 90);     //Servo Tolva B en D5 (0° cerrada, 90° abierta)
+Tolva tolvaNormal(3, 0, 60);       //Servo Tolva A en D3 (0° cerrada, 60° abierta)
+Tolva tolvaEspecial(5, 0, 60);     //Servo Tolva B en D5 (0° cerrada, 60° abierta)
 BombaAgua fuenteAgua(A1);          //Relé de la bomba en A1
 Led ledVerde(A2);                  //Verde en A2
 Led ledRojo(A3);                   //Rojo en A3
