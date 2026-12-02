@@ -127,7 +127,7 @@ void setup()
     try 
     {
       //Abro el primer puerto encontrado a 9600 baudios (igual que Serial.begin en Arduino)
-      puertoArduino= new Serial(this, listaPuertos[0], 9600);
+      puertoArduino = new Serial(this, "COM3", 9600);
       //Le indico que junte los datos hasta encontrar el salto de línea que manda Arduino con println
       puertoArduino.bufferUntil('\n');
       arduinoConectado= true;
