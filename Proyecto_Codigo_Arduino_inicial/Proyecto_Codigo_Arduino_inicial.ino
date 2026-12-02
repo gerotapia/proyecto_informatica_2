@@ -170,6 +170,21 @@ class SensorRFID : public Sensor
       SPI.begin();
       lectorFisico.PCD_Init();
     }
+    void reiniciar() 
+    {
+      //Apago el bus SPI del Arduino para destrabar cualquier error interno
+      SPI.end();
+      //Reset físico por el pin RST (D9) para destrabar el chip
+      pinMode(9, OUTPUT);
+      digitalWrite(9, LOW);
+      delay(50);
+      digitalWrite(9, HIGH);
+      delay(50);
+      //Re-inicializo el bus SPI y el lector completo
+      SPI.begin();
+      lectorFisico.PCD_Init();
+      lectorFisico.PCD_SetAntennaGain(lectorFisico.RxGain_max);
+    }
     //Revisa si acercaron un llavero y guarda qué número de gato corresponde
     void generarMedicion() override 
     {
@@ -487,6 +502,8 @@ void loop()
       //'W' prende la cascada de agua y reinicia sus 45 segundos
       fuenteAgua.activar();
       timerFuenteAgua.reiniciarYArrancar();
+      delay(50);
+      lectorCollar.reiniciar();
     }
   }
   //Chequear collar RFID y abrir la tolva que corresponde
@@ -528,21 +545,29 @@ void loop()
   {
     fuenteAgua.activar();
     timerFuenteAgua.reiniciarYArrancar();
+    delay(50);
+    lectorCollar.reiniciar();
   }
-  //Cuando pasan los 45 segundos la apago sola
+  //Cuando pasan los 45 segundos la apago sola y "revivo" el RFID
   if ( fuenteAgua.estaActiva() && timerFuenteAgua.obtenerTiempo() >= TIEMPO_AGUA ) 
   {
     fuenteAgua.desactivar();
     timerFuenteAgua.detener();
+    delay(250);
+    lectorCollar.reiniciar();
   }
   //Cada 500ms medimos las tolvas (ya con filtro de media móvil), actualizamos alertas y mandamos la trama a la PC
   if ( timerReporteSerial.obtenerTiempo() >= TIEMPO_REPORTE ) 
   {
     timerReporteSerial.reiniciarYArrancar();
-    //Actualizo las dos distancias filtradas
-    ultrasonidoNormal.generarMedicion();
-    ultrasonidoEspecial.generarMedicion();
-    //Alerta local completa: si alguna tolva supera los 21.0 cm, parpadea el LED rojo y suena el buzzer cada 500ms
+    //Actualizo las dos distancias filtradas SOLO si la bomba está apagada
+    //De esta manera evito que el rudio electromagnetico que genera la bomba de agua interfiera con las mediciones de los ultrasonicos
+    if ( !fuenteAgua.estaActiva() ) 
+    {
+      ultrasonidoNormal.generarMedicion();
+      ultrasonidoEspecial.generarMedicion();
+    }
+    //Alerta local completa: si alguna tolva supera los 18.0 cm, parpadea el LED rojo y suena el buzzer cada 500ms
     if ( ultrasonidoNormal.tolvaVacia() || ultrasonidoEspecial.tolvaVacia() ) 
     {
       ledVerde.apagar();
